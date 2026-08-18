@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オンダリフト | LIGHT CLINIC</title>
+<style>
+  :root {
+    --ink: #10201e;
+    --ink-soft: #33453f;
+    --muted: #5c6e6a;
+    --paper: #f1f4f1;
+    --surface: #ffffff;
+    --surface-2: #e7ede9;
+    --line: rgba(16, 32, 30, 0.14);
+    --line-strong: rgba(16, 32, 30, 0.26);
+    --teal: #0e5c54;
+    --teal-deep: #0a3b36;
+    --teal-tint: #dcece7;
+    --copper: #b95a2c;
+    --copper-tint: #f3e0d2;
+    --on-teal: #f4faf8;
+    --shadow: 0 1px 2px rgba(16, 32, 30, 0.06);
+    --radius: 3px;
+    --serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", "Times New JP", serif;
+    --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Noto Sans JP", -apple-system, sans-serif;
+    --mono: -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #e8f2ee;
+      --ink-soft: #c3d6d0;
+      --muted: #93a8a2;
+      --paper: #0a1614;
+      --surface: #0f1c19;
+      --surface-2: #142622;
+      --line: rgba(232, 242, 238, 0.14);
+      --line-strong: rgba(232, 242, 238, 0.26);
+      --teal: #55c9b9;
+      --teal-deep: #12433d;
+      --teal-tint: #163530;
+      --copper: #ef9866;
+      --copper-tint: #3a2417;
+      --on-teal: #eafaf4;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ink: #e8f2ee;
+    --ink-soft: #c3d6d0;
+    --muted: #93a8a2;
+    --paper: #0a1614;
+    --surface: #0f1c19;
+    --surface-2: #142622;
+    --line: rgba(232, 242, 238, 0.14);
+    --line-strong: rgba(232, 242, 238, 0.26);
+    --teal: #55c9b9;
+    --teal-deep: #12433d;
+    --teal-tint: #163530;
+    --copper: #ef9866;
+    --copper-tint: #3a2417;
+    --on-teal: #eafaf4;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.9;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  }
+
+  a { color: inherit; }
+  img, svg { max-width: 100%; display: block; }
+
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; color: var(--ink); }
+  p { margin: 0; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding-inline: 24px; }
+  .wrap-narrow { max-width: 780px; margin: 0 auto; padding-inline: 24px; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--teal);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: var(--teal);
+    display: inline-block;
+  }
+
+  .section { padding: 88px 0; border-bottom: 1px solid var(--line); }
+  .section-tinted { background: var(--surface-2); }
+  .section-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 48px; }
+  .section-title { font-size: clamp(1.5rem, 3vw, 2.05rem); }
+  .section-lede { color: var(--muted); font-size: 1rem; max-width: 62ch; line-height: 1.85; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 15px 30px;
+    border-radius: var(--radius);
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
+  .btn-primary { background: var(--copper); color: #fff8f3; }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-line {
+    background: transparent;
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .btn-line:hover { border-color: var(--teal); color: var(--teal); }
+  .btn-small { padding: 10px 18px; font-size: 0.85rem; }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand { display: flex; flex-direction: column; line-height: 1.2; }
+  .brand-name { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.03em; }
+  .brand-sub { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+  .nav-cta { display: flex; align-items: center; gap: 10px; }
+  .nav-tel { display: none; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+  @media (min-width: 640px) { .nav-tel { display: inline; } }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 64px 0 88px; border-bottom: 1px solid var(--line); }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; gap: 40px; } }
+
+  .hero-headline {
+    font-size: clamp(2.05rem, 4.6vw, 3.25rem);
+    line-height: 1.42;
+    margin-top: 18px;
+  }
+  .hero-headline em { font-style: normal; color: var(--teal); }
+  .hero-sub {
+    margin-top: 22px;
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    line-height: 1.9;
+    max-width: 46ch;
+  }
+  .hero-body { margin-top: 18px; color: var(--muted); font-size: 0.94rem; max-width: 48ch; line-height: 1.9; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .hero-notice {
+    margin-top: 22px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-left: 2px solid var(--line-strong);
+    padding-left: 12px;
+    line-height: 1.8;
+    max-width: 52ch;
+  }
+
+  .hero-figure {
+    background: var(--teal-deep);
+    border-radius: var(--radius);
+    padding: 30px 24px 22px;
+    color: var(--on-teal);
+  }
+  .hero-figure svg { width: 100%; height: auto; }
+  .hero-figure figcaption {
+    margin-top: 14px;
+    font-size: 0.78rem;
+    color: color-mix(in srgb, var(--on-teal) 72%, transparent);
+    line-height: 1.7;
+  }
+
+  /* ---------- USP ---------- */
+  .usp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  @media (max-width: 760px) { .usp-grid { grid-template-columns: 1fr; } }
+  .usp-card { background: var(--surface); padding: 32px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .usp-num { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; color: var(--copper); font-weight: 700; }
+  .usp-card h3 { font-size: 1.18rem; }
+  .usp-card p { color: var(--muted); font-size: 0.92rem; line-height: 1.85; }
+
+  .quote-band {
+    margin-top: 56px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    align-items: start;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--copper);
+    background: var(--surface);
+    padding: 26px 30px;
+    border-radius: var(--radius);
+  }
+  .quote-mark { font-family: var(--serif); font-size: 2.6rem; line-height: 1; color: var(--copper); }
+  .quote-band blockquote { margin: 0; font-family: var(--serif); font-size: 1.12rem; line-height: 1.8; color: var(--ink); }
+  .quote-cite { display: block; margin-top: 10px; font-family: var(--mono); font-size: 0.76rem; color: var(--muted); letter-spacing: 0.02em; }
+
+  /* ---------- Doctor ---------- */
+  .doctor-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 56px; }
+  @media (max-width: 860px) { .doctor-grid { grid-template-columns: 1fr; } }
+  .doctor-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px;
+    background: var(--surface);
+    height: fit-content;
+  }
+  .doctor-mono {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--teal);
+    color: var(--on-teal);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 1.35rem; font-weight: 600;
+  }
+  .doctor-name { font-size: 1.4rem; margin-top: 16px; }
+  .doctor-title { color: var(--teal); font-size: 0.85rem; margin-top: 4px; font-weight: 600; }
+  .doctor-cred { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+  .doctor-cred li { position: relative; padding-left: 16px; font-size: 0.86rem; color: var(--ink-soft); line-height: 1.7; }
+  .doctor-cred li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 5px; height: 5px; background: var(--copper); border-radius: 50%; }
+
+  .doctor-bio p { color: var(--ink-soft); font-size: 0.98rem; line-height: 1.95; }
+  .sns-intro { margin-top: 26px; color: var(--muted); font-size: 0.92rem; line-height: 1.9; }
+  .sns-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (max-width: 520px) { .sns-grid { grid-template-columns: 1fr; } }
+  .sns-card {
+    display: block;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .sns-card:hover { border-color: var(--teal); background: var(--teal-tint); }
+  .sns-platform { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 0.92rem; }
+  .sns-handle { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+  .sns-blurb { font-size: 0.82rem; color: var(--muted); margin-top: 10px; line-height: 1.7; }
+  .sns-arrow { color: var(--copper); font-size: 0.9rem; }
+
+  /* ---------- Mechanism diagram ---------- */
+  .mech-figure { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 28px 24px 22px; }
+  .mech-figure svg { width: 100%; height: auto; }
+  .mech-figure figcaption { margin-top: 16px; font-size: 0.82rem; color: var(--muted); line-height: 1.8; max-width: 70ch; }
+
+  .feature-grid { margin-top: 48px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  @media (max-width: 700px) { .feature-grid { grid-template-columns: 1fr; } }
+  .feature-card { background: var(--surface); padding: 26px 26px; }
+  .feature-card h3 { font-size: 1.02rem; font-family: var(--sans); font-weight: 700; }
+  .feature-card p { margin-top: 10px; font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
+
+  .area-chips { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { border: 1px solid var(--line-strong); border-radius: 999px; padding: 7px 16px; font-size: 0.82rem; color: var(--ink-soft); }
+
+  .advantage-box {
+    margin-top: 44px;
+    background: var(--teal-deep);
+    color: var(--on-teal);
+    border-radius: var(--radius);
+    padding: 28px 30px;
+  }
+  .advantage-box h3 { color: var(--on-teal); font-size: 1.05rem; font-family: var(--sans); font-weight: 700; }
+  .advantage-box p { margin-top: 10px; font-size: 0.9rem; line-height: 1.85; color: color-mix(in srgb, var(--on-teal) 88%, transparent); }
+
+  /* ---------- Comparison table ---------- */
+  .table-scroll { margin-top: 40px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; background: var(--surface); }
+  th, td { text-align: left; padding: 16px 18px; font-size: 0.86rem; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.7; }
+  thead th { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); font-weight: 700; }
+  tbody th { color: var(--ink); font-weight: 700; font-family: var(--sans); white-space: nowrap; background: var(--surface-2); }
+  td.onda { color: var(--teal-deep); font-weight: 600; }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: none; }
+
+  /* ---------- Timeline ---------- */
+  .timeline-figure svg { width: 100%; height: auto; }
+  .timeline-list { margin-top: 40px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .timeline-list { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .timeline-list { grid-template-columns: 1fr; } }
+  .timeline-item { border-top: 2px solid var(--line-strong); padding-top: 14px; }
+  .timeline-item.is-final { border-top-color: var(--copper); }
+  .timeline-when { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.04em; color: var(--copper); font-weight: 700; }
+  .timeline-what { margin-top: 8px; font-size: 0.85rem; color: var(--muted); line-height: 1.8; }
+
+  .freq-grid { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  @media (max-width: 640px) { .freq-grid { grid-template-columns: 1fr; } }
+  .freq-card { background: var(--surface); padding: 26px; }
+  .freq-card .freq-area { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+  .freq-card .freq-num { font-family: var(--serif); font-size: 1.7rem; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .freq-card .freq-detail { margin-top: 8px; font-size: 0.85rem; color: var(--muted); line-height: 1.8; }
+  .freq-note { margin-top: 18px; font-size: 0.82rem; color: var(--muted); line-height: 1.8; }
+
+  /* ---------- Flow ---------- */
+  .flow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+  @media (max-width: 860px) { .flow-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .flow-grid { grid-template-columns: 1fr; } }
+  .flow-step { position: relative; padding-top: 20px; }
+  .flow-step::before { content: ""; position: absolute; top: 0; left: 0; width: 30px; height: 2px; background: var(--copper); }
+  .flow-index { font-family: var(--serif); font-size: 1.6rem; color: var(--line-strong); }
+  .flow-step h3 { font-size: 1.02rem; margin-top: 8px; font-family: var(--sans); font-weight: 700; }
+  .flow-step p { margin-top: 10px; font-size: 0.86rem; color: var(--muted); line-height: 1.85; }
+
+  /* ---------- Pricing ---------- */
+  .pricing-note { margin-top: -20px; margin-bottom: 40px; font-size: 0.86rem; color: var(--muted); line-height: 1.85; max-width: 68ch; }
+  .price-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  @media (max-width: 760px) { .price-cols { grid-template-columns: 1fr; gap: 32px; } }
+  .price-col h3 { font-size: 1.05rem; font-family: var(--sans); font-weight: 700; padding-bottom: 14px; border-bottom: 1px solid var(--line-strong); }
+  .price-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+  .price-row:last-of-type { border-bottom: none; }
+  .price-plan { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.6; }
+  .price-value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1rem; white-space: nowrap; color: var(--ink); }
+  .price-value.copper { color: var(--copper); }
+  .price-foot { margin-top: 14px; font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+
+  /* ---------- Q&A ---------- */
+  .qa-list { display: flex; flex-direction: column; }
+  .qa-item { border-bottom: 1px solid var(--line); padding: 26px 0; }
+  .qa-item:first-child { padding-top: 0; }
+  .qa-q { display: flex; gap: 14px; font-size: 1rem; font-weight: 700; color: var(--ink); }
+  .qa-q-mark { font-family: var(--serif); color: var(--teal); flex-shrink: 0; }
+  .qa-a { display: flex; gap: 14px; margin-top: 12px; }
+  .qa-a-mark { font-family: var(--serif); color: var(--copper); flex-shrink: 0; }
+  .qa-a p { font-size: 0.9rem; color: var(--muted); line-height: 1.9; }
+
+  /* ---------- Risk & legal ---------- */
+  .risk-box { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 30px; background: var(--surface); }
+  .risk-box h3 { font-size: 1.05rem; font-family: var(--sans); font-weight: 700; }
+  .risk-box p { margin-top: 12px; font-size: 0.9rem; color: var(--ink-soft); line-height: 1.95; }
+
+  .legal-box {
+    margin-top: 32px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    padding: 30px;
+  }
+  .legal-title { font-family: var(--sans); font-weight: 700; font-size: 0.98rem; }
+  .legal-list { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .legal-list dt { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+  .legal-list dd { margin: 6px 0 0; font-size: 0.86rem; color: var(--ink-soft); line-height: 1.85; }
+
+  /* ---------- Clinics ---------- */
+  .clinic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  @media (max-width: 860px) { .clinic-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .clinic-grid { grid-template-columns: 1fr; } }
+  .clinic-card { background: var(--surface); padding: 24px 24px 22px; display: flex; flex-direction: column; gap: 8px; }
+  .clinic-card h3 { font-size: 1.02rem; font-family: var(--sans); font-weight: 700; }
+  .clinic-addr { font-size: 0.82rem; color: var(--muted); line-height: 1.75; }
+  .clinic-tel { margin-top: 6px; font-family: var(--mono); font-size: 0.86rem; color: var(--teal); text-decoration: none; }
+
+  /* ---------- Final CTA ---------- */
+  .final-cta { background: var(--teal-deep); color: var(--on-teal); }
+  .final-cta .section-title { color: var(--on-teal); }
+  .final-cta-body { color: color-mix(in srgb, var(--on-teal) 82%, transparent); font-size: 1rem; max-width: 56ch; margin-top: 16px; line-height: 1.9; }
+  .final-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .final-cta .btn-line { border-color: color-mix(in srgb, var(--on-teal) 40%, transparent); color: var(--on-teal); }
+  .final-cta .btn-line:hover { border-color: var(--on-teal); }
+
+  /* ---------- Footer ---------- */
+  footer { padding: 48px 0 64px; }
+  .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: flex-start; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 20px; font-size: 0.82rem; color: var(--muted); }
+  .footer-links a { text-decoration: none; }
+  .footer-links a:hover { color: var(--teal); }
+  .footer-note { margin-top: 28px; font-size: 0.76rem; color: var(--muted); line-height: 1.8; border-top: 1px solid var(--line); padding-top: 20px; }
+</style>
+</head>
+<body>
+
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-name">LIGHT CLINIC</span>
+      <span class="brand-sub">Onda Lift · 医療ダイエット専門クリニック</span>
+    </div>
+    <div class="nav-cta">
+      <span class="nav-tel">大阪 06-6341-7878</span>
+      <a class="btn btn-primary btn-small" href="https://light-clinic.co.jp/clinic/">カウンセリング予約</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">LIGHT CLINIC の医療痩身治療</span>
+      <h1 class="hero-headline">肌は<em>ひんやり</em>、<br>脂肪には、しっかりと。</h1>
+      <p class="hero-sub">特許技術「クールウェーブ」を搭載した医療機器で、脂肪細胞と肌の引き締めに医療からアプローチする「オンダリフト」。</p>
+      <p class="hero-body">メスを使わず、麻酔も不要。施術中は温かさとマッサージのような感覚が中心で、痛みの感じ方には個人差があります。輪郭の変化を実感するタイミングにも個人差があり、多くの方は数回の施術を重ねながら経過をみていきます。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://light-clinic.co.jp/clinic/">カウンセリングを予約する</a>
+        <a class="btn btn-line" href="https://1link.jp/hp_line">LINEで相談する</a>
+      </div>
+      <p class="hero-notice">※オンダリフトは自由診療（保険適用外）です。効果の感じ方には個人差があり、効果を保証するものではありません。費用・回数の目安、リスク・副作用については、本ページ下部「自由診療に関する重要事項」を必ずご確認ください。</p>
+    </div>
+    <figure class="hero-figure">
+      <svg viewBox="0 0 480 360" role="img" aria-label="オンダリフトの仕組み：ハンドピースが皮膚表面を冷却しながら、特殊マイクロ波クールウェーブで真皮層と脂肪層のみを狙って加熱するイメージ図">
+        <defs>
+          <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.05" />
+          </linearGradient>
+          <radialGradient id="heatGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#e2a06f" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#e2a06f" stop-opacity="0" />
+          </radialGradient>
+          <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="currentColor" opacity="0.7" />
+          </marker>
+        </defs>
+
+        <!-- handpiece -->
+        <rect x="196" y="18" width="88" height="46" rx="3" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" />
+        <text x="240" y="46" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.85">Onda Pro</text>
+        <line x1="240" y1="64" x2="240" y2="92" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" marker-end="url(#arrowHead)" />
+
+        <!-- skin layers -->
+        <rect x="60" y="94" width="360" height="34" fill="url(#skinGrad)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1" />
+        <rect x="60" y="128" width="360" height="70" fill="url(#skinGrad)" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+        <rect x="60" y="198" width="360" height="86" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1" />
+
+        <!-- fat cells -->
+        <g opacity="0.8">
+          <circle cx="140" cy="228" r="15" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+          <circle cx="182" cy="252" r="17" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+          <circle cx="230" cy="222" r="16" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+          <circle cx="278" cy="250" r="15" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+          <circle cx="322" cy="226" r="17" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+          <circle cx="360" cy="252" r="14" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+        </g>
+
+        <!-- heat target glow -->
+        <circle cx="240" cy="238" r="70" fill="url(#heatGrad)" />
+        <circle cx="200" cy="228" r="15" fill="none" stroke="#e2a06f" stroke-width="2" />
+        <circle cx="242" cy="222" r="16" fill="none" stroke="#e2a06f" stroke-width="2" />
+        <circle cx="284" cy="248" r="15" fill="none" stroke="#e2a06f" stroke-width="2" />
+
+        <!-- cool arrows at surface -->
+        <g stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3">
+          <line x1="96" y1="96" x2="96" y2="112" marker-end="url(#arrowHead)" />
+          <line x1="150" y1="96" x2="150" y2="112" marker-end="url(#arrowHead)" />
+          <line x1="330" y1="96" x2="330" y2="112" marker-end="url(#arrowHead)" />
+          <line x1="384" y1="96" x2="384" y2="112" marker-end="url(#arrowHead)" />
+        </g>
+
+        <!-- labels -->
+        <text x="60" y="86" font-size="11.5" fill="currentColor" opacity="0.85">① 表皮：冷却しながら保護</text>
+        <text x="60" y="120" font-size="11.5" fill="currentColor" opacity="0.7">真皮層</text>
+        <text x="60" y="215" font-size="11.5" fill="currentColor" opacity="0.85">② 脂肪層：クールウェーブが狙う層</text>
+        <text x="345" y="215" font-size="11" fill="#e2a06f" font-weight="700">熱エネルギー</text>
+
+        <line x1="60" y1="300" x2="420" y2="300" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+        <text x="240" y="322" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.7">特殊マイクロ波「クールウェーブ」— 表面は冷却、狙うのは脂肪層・真皮層のみ</text>
+      </svg>
+      <figcaption>ハンドピースが皮膚表面を冷却しながら、特許技術「クールウェーブ」の特殊マイクロ波で真皮層・脂肪層の細胞だけにピンポイントで熱エネルギーを届けるイメージ図。</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap">
+    <div class="usp-grid">
+      <div class="usp-card">
+        <span class="usp-num">01</span>
+        <h3>原因にアプローチする治療設計</h3>
+        <p>オンダリフトは脂肪細胞そのものにアプローチする施術です。当院では治療とあわせて、必要に応じて食事・運動に関するアドバイスも行い、リバウンドしにくい体づくりをサポートします（効果の出方には個人差があります）。</p>
+      </div>
+      <div class="usp-card">
+        <span class="usp-num">02</span>
+        <h3>麻酔科医が追求する、負担の少ない医療</h3>
+        <p>統括院長は国立循環器病研究センターで麻酔科医・集中治療医を務めた吹田真一。医学的根拠にもとづき、メスも麻酔も不要なオンダリフトのように、心身への負担を抑えた治療を選び抜いています。</p>
+      </div>
+      <div class="usp-card">
+        <span class="usp-num">03</span>
+        <h3>一人ひとりに合わせるオーダーメイド設計</h3>
+        <p>顔のたるみ、二の腕、お腹のセルライトなど、気になる部位も理想も人それぞれ。丁寧なカウンセリングをもとに、出力や施術回数まで個別にプランをご提案します。</p>
+      </div>
+    </div>
+
+    <div class="quote-band">
+      <span class="quote-mark">“</span>
+      <div>
+        <blockquote>痛みを我慢して、美容医療を受ける時代に、終止符を打つ。</blockquote>
+        <span class="quote-cite">— 吹田真一（Instagram @dr.fukky プロフィールより）</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tinted">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Doctor & SNS</span>
+      <h2 class="section-title">正しい医療情報を、発信し続ける統括院長</h2>
+    </div>
+
+    <div class="doctor-grid">
+      <div class="doctor-card">
+        <div class="doctor-mono">吹田</div>
+        <h3 class="doctor-name">吹田真一</h3>
+        <p class="doctor-title">LIGHT CLINIC 統括院長（麻酔科医）</p>
+        <ul class="doctor-cred">
+          <li>国立循環器病研究センター 麻酔科／集中治療医としての勤務歴</li>
+          <li>「予防医療」と「痛みを抑えた美容医療」を掲げ、LIGHT CLINIC統括院長に就任</li>
+          <li>米ウォール・ストリート・ジャーナル「New Era Leaders」に選出</li>
+          <li>「麻酔科医×睡眠麻酔」による負担の少ない医療脱毛・肌治療を展開</li>
+          <li>Instagram（@dr.fukky）フォロワー約2.7万人・認証済みをはじめ、X・TikTok・YouTubeでも発信中</li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="doctor-bio">
+          <p>国立循環器病研究センターで麻酔科医・集中治療医としての経験を積んだ後、「予防医療」と「痛みを抑えた美容医療」を届けたいという想いから独立し、LIGHT CLINIC統括院長に就任。麻酔科医としての知見を活かした「麻酔科医×睡眠麻酔」による、負担の少ない医療脱毛・肌治療を追求しています。米ウォール・ストリート・ジャーナル『New Era Leaders』にも選出。オンダリフトの導入・施術方針にも自ら関わり、効果の感じ方には個人差があることを前提に、根拠のある正しい医療情報をわかりやすく届けることを大切にしています。</p>
+        </div>
+        <p class="sns-intro">SNSが広く普及した今、話題になった情報がそのまま正しい情報として受け止められてしまうことも少なくありません。医療の情報は健康や体に直結するからこそ、吹田院長は自身の言葉で正しい知識を発信し続けることを大切にしています。オンダリフトの仕組みや効果の目安についても、X・Instagram・TikTok・YouTubeでわかりやすく紹介中です（効果の感じ方には個人差があります）。</p>
+
+        <div class="sns-grid">
+          <a class="sns-card" href="https://x.com/dr_fukky">
+            <div class="sns-platform">X（旧Twitter）<span class="sns-arrow">↗</span></div>
+            <div class="sns-handle">@dr_fukky</div>
+            <p class="sns-blurb">医療情報の発信や日々の想いをリアルタイムに投稿</p>
+          </a>
+          <a class="sns-card" href="https://www.instagram.com/dr.fukky/">
+            <div class="sns-platform">Instagram<span class="sns-arrow">↗</span></div>
+            <div class="sns-handle">@dr.fukky ・ フォロワー約2.7万人</div>
+            <p class="sns-blurb">オンダリフトなど医療美容の情報をわかりやすく発信</p>
+          </a>
+          <a class="sns-card" href="https://www.tiktok.com/@dr.fukky">
+            <div class="sns-platform">TikTok<span class="sns-arrow">↗</span></div>
+            <div class="sns-handle">@dr.fukky</div>
+            <p class="sns-blurb">医療美容にまつわる情報をショート動画で紹介</p>
+          </a>
+          <a class="sns-card" href="https://www.youtube.com/channel/UC_0SwzGthPC6UhKvmrap4zA">
+            <div class="sns-platform">YouTube<span class="sns-arrow">↗</span></div>
+            <div class="sns-handle">ふっきー先生チャンネル</div>
+            <p class="sns-blurb">気になるテーマをじっくり解説する動画を配信</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Treatment</span>
+      <h2 class="section-title">オンダリフトとは</h2>
+      <p class="section-lede">イタリア・DEKA社の医療機器「Onda Pro」を使用した施術です。特許技術の特殊マイクロ波「クールウェーブ」により、皮膚表面を冷却しながら、真皮層・脂肪層の細胞だけをピンポイントに狙って熱エネルギーを届けます。肌表面への負担を抑えながら、脂肪細胞へのアプローチと肌の引き締めを同時にめざせるのが特徴です。</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>メスも麻酔も使わない</h3>
+        <p>オンダリフトはメスを使用せず、麻酔も不要です。施術中は「ほんのり温かい、マッサージされているような感覚」が中心で、痛みの感じ方には個人差があります。</p>
+      </div>
+      <div class="feature-card">
+        <h3>ダウンタイムを抑えた設計</h3>
+        <p>肌表面への負担を抑える設計のため、施術直後からメイクをして帰宅いただけます。特別な休みを取る必要がなく、日常生活を止めずに続けやすい治療です。</p>
+      </div>
+      <div class="feature-card">
+        <h3>顔からボディまで対応</h3>
+        <p>頬や顎下などフェイスラインだけでなく、二の腕、腹部、太もも、背中、ふくらはぎ、臀部など全身に対応。気になる部位に合わせて施術プランをご提案します。</p>
+      </div>
+      <div class="feature-card">
+        <h3>回数・出力までオーダーメイド</h3>
+        <p>1回の施術で変化を感じる方もいれば、数回の施術や定期的なメンテナンスをおすすめする場合もあります。カウンセリングで一人ひとりに合った回数・出力をご提案します。</p>
+      </div>
+    </div>
+
+    <p class="section-lede" style="margin-top:56px;">「どの施術が自分に合うのか分からない」というお声をよくいただきます。オンダリフト・HIFU・糸リフトについて、一般的な傾向を比較しました。効果の感じ方には個人差があり、下記はあくまで目安です。</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">比較項目</th><th scope="col">オンダリフト</th><th scope="col">HIFU</th><th scope="col">糸リフト</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">効果発現</th>
+            <td class="onda">数回の施術を重ねる中で徐々に変化を感じる方が多い傾向</td>
+            <td>数日〜1ヶ月ほどで変化を感じ始める方が多い傾向</td>
+            <td>施術直後から引き上がった感覚を得やすい傾向</td>
+          </tr>
+          <tr>
+            <th scope="row">持続期間の目安</th>
+            <td class="onda">脂肪減少効果は半永久的とされる（個人差あり）／リフトアップ効果は6ヶ月〜1年が目安</td>
+            <td>3〜6ヶ月程度が目安</td>
+            <td>6ヶ月〜1年程度が目安</td>
+          </tr>
+          <tr>
+            <th scope="row">ダウンタイム</th>
+            <td class="onda">ほぼなし</td>
+            <td>ほぼなし</td>
+            <td>数日〜1週間ほど腫れや違和感が出ることがある</td>
+          </tr>
+          <tr>
+            <th scope="row">痛み</th>
+            <td class="onda">最小限。温かさやマッサージのような感覚</td>
+            <td>軽度の痛みを感じる方がいる</td>
+            <td>ややあり</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="area-chips">
+      <span class="chip">顔のたるみ</span>
+      <span class="chip">ほうれい線</span>
+      <span class="chip">フェイスラインのもたつき</span>
+      <span class="chip">マリオネットライン</span>
+      <span class="chip">目元のたるみ</span>
+      <span class="chip">二の腕のたるみ</span>
+      <span class="chip">太もも・背中・腰・お腹のセルライト</span>
+    </div>
+
+    <div class="advantage-box">
+      <h3>LIGHT CLINICならではの強み</h3>
+      <p>LIGHT CLINICはオンダリフトを6台導入し、日々多くの症例に対応しています。出力設定にこだわり、両頬は最大10万J、顎下は最大4万Jまで対応可能。使用機器はイタリアDEKA社の正規品（機器価格1,000万円以上）です。専門医療機関としての知見を活かし、一人ひとりに合った施術プランをご提案します。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tinted">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Timeline</span>
+      <h2 class="section-title">効果の実感目安</h2>
+      <p class="section-lede">効果の感じ方や現れるタイミングには個人差があります。あくまで一般的な目安としてご参考ください。</p>
+    </div>
+
+    <figure class="timeline-figure">
+      <svg viewBox="0 0 900 90" role="img" aria-label="効果の実感目安：施術直後、1〜2週間後、1ヶ月前後、1〜3ヶ月、持続の目安の順に変化が現れていくことを示すタイムライン図">
+        <line x1="30" y1="45" x2="870" y2="45" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.5" />
+        <circle cx="30" cy="45" r="5" fill="currentColor" opacity="0.55" />
+        <circle cx="240" cy="45" r="5" fill="currentColor" opacity="0.55" />
+        <circle cx="450" cy="45" r="5" fill="currentColor" opacity="0.55" />
+        <circle cx="660" cy="45" r="5" fill="currentColor" opacity="0.55" />
+        <circle cx="870" cy="45" r="7" fill="#b95a2c" />
+      </svg>
+    </figure>
+
+    <div class="timeline-list">
+      <div class="timeline-item">
+        <div class="timeline-when">施術直後</div>
+        <p class="timeline-what">軽い引き締め感を覚える方もいますが、見た目の大きな変化はまだ現れにくい段階です。</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-when">1〜2週間後</div>
+        <p class="timeline-what">輪郭に変化を感じ始める方が多いタイミングです（個人差があります）。</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-when">1ヶ月前後</div>
+        <p class="timeline-what">フェイスラインがすっきりしたように感じる方が多くなってきます。</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-when">1〜3ヶ月</div>
+        <p class="timeline-what">肌のハリ感・引き締まり感の変化を感じる方もいます。感じ方や時期には個人差があります。</p>
+      </div>
+      <div class="timeline-item is-final">
+        <div class="timeline-when">持続の目安</div>
+        <p class="timeline-what">脂肪減少効果は半永久的に持続すると考えられています（個人差あり）。リフトアップ効果は6ヶ月〜1年程度が目安で、定期メンテナンスでより長期的な効果が期待できます。</p>
+      </div>
+    </div>
+
+    <div class="freq-grid">
+      <div class="freq-card">
+        <div class="freq-area">Face</div>
+        <div class="freq-num">3〜5回</div>
+        <p class="freq-detail">顔は3〜5回を目安に、2週間〜1ヶ月ほどの間隔で施術を重ねる方が多い傾向です。</p>
+      </div>
+      <div class="freq-card">
+        <div class="freq-area">Body</div>
+        <div class="freq-num">4回程度</div>
+        <p class="freq-detail">ボディは4回程度を目安に、1ヶ月前後の間隔で施術を重ねる方が多い傾向です。</p>
+      </div>
+    </div>
+    <p class="freq-note">※最適な回数・間隔は、脂肪の量や肌の状態、施術の目的によって異なります。カウンセリング・診察のうえで、医師が個別にご提案します。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Flow</span>
+      <h2 class="section-title">施術の流れ</h2>
+    </div>
+    <div class="flow-grid">
+      <div class="flow-step">
+        <div class="flow-index">01</div>
+        <h3>カウンセリング・診察</h3>
+        <p>まずは医師が肌と脂肪の状態を丁寧に確認し、施術が可能かどうかを判断します。お悩みや不安に感じていることは、この段階で遠慮なくお話しください。</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-index">02</div>
+        <h3>準備</h3>
+        <p>熱を効率よく伝えるため、施術部位にジェルを塗布します。メスも麻酔も使用しませんので、身構えず楽な姿勢でお過ごしいただけます。</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-index">03</div>
+        <h3>施術</h3>
+        <p>ハンドピースをゆっくり滑らせながら照射していきます。感覚の目安は「ほんのり温かい、マッサージされているような感覚」。顔の場合、施術時間は20〜30分程度です。</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-index">04</div>
+        <h3>終了処置</h3>
+        <p>ジェルを拭き取り、必要に応じて保湿を行って終了です。施術直後からメイクも可能で、ダウンタイムはほぼありません。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tinted">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Price</span>
+      <h2 class="section-title">料金表</h2>
+    </div>
+    <p class="pricing-note">表示価格はすべて税込です。オンダリフトは公的医療保険が適用されない自由診療で、国内未承認の医療機器「Onda Pro」を使用した治療です。効果の感じ方や持続の程度には個人差があり、効果を保証するものではありません。</p>
+
+    <div class="price-cols">
+      <div class="price-col">
+        <h3>顔</h3>
+        <div class="price-row"><span class="price-plan">頬 または 顎下（1回）</span><span class="price-value">20,000円〜</span></div>
+        <div class="price-row"><span class="price-plan">頬 または 顎下（20回）</span><span class="price-value">320,000円</span></div>
+        <div class="price-row"><span class="price-plan">頬＋顎下（1回）</span><span class="price-value">35,000円〜</span></div>
+        <div class="price-row"><span class="price-plan">頬＋顎下（20回）</span><span class="price-value">620,000円</span></div>
+        <div class="price-row"><span class="price-plan">モニター価格 両頬＋顎下（1回）</span><span class="price-value copper">89,000円</span></div>
+        <p class="price-foot">※モニター価格は人数・条件に限りがある場合があります。詳細は各院にお問い合わせください。</p>
+      </div>
+      <div class="price-col">
+        <h3>ボディ</h3>
+        <div class="price-row"><span class="price-plan">S部位（1回）／片側15×15cm・二の腕・臀部・ふくらはぎ等</span><span class="price-value">17,500円</span></div>
+        <div class="price-row"><span class="price-plan">M部位（1回）／片側18×18cm</span><span class="price-value">26,250円</span></div>
+        <div class="price-row"><span class="price-plan">L部位（1回）／21×21cm・腹部・背中</span><span class="price-value">35,000円</span></div>
+        <p class="price-foot">※部位・出力・回数の組み合わせにより総額は変動します。詳しいお見積りはカウンセリング時にご案内します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap-narrow">
+    <div class="section-head">
+      <span class="eyebrow">Q&amp;A</span>
+      <h2 class="section-title">よくあるご質問</h2>
+    </div>
+    <div class="qa-list">
+      <div class="qa-item">
+        <div class="qa-q"><span class="qa-q-mark">Q</span><span>オンダリフトの効果はどのくらい持続しますか？</span></div>
+        <div class="qa-a"><span class="qa-a-mark">A</span><p>脂肪細胞は、一度破壊・減少すると再生しにくいという特性があり、その効果は半永久的に持続するとされています。一方でリフトアップ効果には個人差があり、目安は6ヶ月〜1年程度です。より長期的な変化を目指して定期的なメンテナンスを選ばれる方もいます。</p></div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q"><span class="qa-q-mark">Q</span><span>何回くらい施術を受ければよいですか？</span></div>
+        <div class="qa-a"><span class="qa-a-mark">A</span><p>目安として、顔は3〜5回を2週間〜1ヶ月間隔、ボディは4回程度を1ヶ月前後の間隔で施術する方が多い傾向です。1回でも変化を感じる方がいる一方、脂肪の量や肌の状態、目的によって最適な回数は異なるため、カウンセリング・診察のうえで医師が個別にご提案します。</p></div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q"><span class="qa-q-mark">Q</span><span>副作用やダウンタイムはありますか？</span></div>
+        <div class="qa-a"><span class="qa-a-mark">A</span><p>施術後に、かゆみ、しびれ、硬化、ほてり、圧痛、発赤、腫れ、熱傷、あざなどが稀に生じることがあります。多くは一過性の症状ですが、気になる症状が続く場合は我慢せず当院までご連絡ください。ダウンタイムはほぼなく、施術直後からメイクをしていただくことも可能です。</p></div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q"><span class="qa-q-mark">Q</span><span>HIFUや糸リフトとの違いは何ですか？併用はできますか？</span></div>
+        <div class="qa-a"><span class="qa-a-mark">A</span><p>効果の現れ方には傾向の違いがあり、糸リフトは施術直後から実感しやすく、HIFUは数日〜1ヶ月程度、オンダリフトは数回の施術を重ねる中で徐々に変化を感じやすいとされています。持続期間の目安も施術ごとに異なります。どの施術が合うか、また併用が可能かは肌質やご希望によって変わりますので、診察時に医師にご相談ください。</p></div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q"><span class="qa-q-mark">Q</span><span>施術中の痛みは強いですか？麻酔は必要ですか？</span></div>
+        <div class="qa-a"><span class="qa-a-mark">A</span><p>メスも麻酔も使用しない施術です。施術中は「ほんのり温かい、マッサージされているような感覚」と感じる方が多く、痛みは最小限とされていますが、感じ方には個人差があります。ご不安な方は事前に遠慮なくお申し出ください。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tinted">
+  <div class="wrap-narrow">
+    <div class="risk-box">
+      <h3>オンダリフトのリスク・副作用について</h3>
+      <p>オンダリフトはメスも麻酔も使わない施術ですが、医療行為である以上、リスクや副作用が伴う可能性があります。施術後には、かゆみ、しびれ、硬化、ほてり、圧痛、発赤、腫れ、熱傷、あざなどが稀に生じることがあります。多くは一過性の症状で自然に軽快しますが、症状が長引く場合や気になる変化があれば、我慢せず当院までご連絡ください。</p>
+      <p>効果の現れ方や持続期間には個人差があり、すべての方に同じ結果をお約束できるものではありません。だからこそ当院では施術前のカウンセリング・診察を大切にし、医師が肌と脂肪の状態を丁寧に確認したうえで施術の可否を判断し、無理のない治療プランをご提案します。</p>
+    </div>
+
+    <div class="legal-box">
+      <p class="legal-title">自由診療に関する重要事項</p>
+      <dl class="legal-list">
+        <div>
+          <dt>自由診療について</dt>
+          <dd>オンダリフトは公的医療保険が適用されない自由診療です。</dd>
+        </div>
+        <div>
+          <dt>使用機器の承認区分</dt>
+          <dd>使用する医療機器「Onda Pro（オンダプロ）」は、国内で薬機法上の承認を受けていない医療機器です。本品はイタリアDEKA社の日本正規代理店を通じて導入しています。本品と同種の国内承認医療機器の有無、および諸外国における安全性等に関する詳しい情報は、施術前の診察時に医師までお尋ねください。</dd>
+        </div>
+        <div>
+          <dt>標準的な費用</dt>
+          <dd>顔部位は1回20,000円〜、ボディ部位は1回17,500円〜（いずれも税込）です。詳細は上記の料金表をご参照ください。</dd>
+        </div>
+        <div>
+          <dt>治療期間・回数の目安</dt>
+          <dd>顔は3〜5回（2週間〜1ヶ月間隔）、ボディは4回程度（1ヶ月前後の間隔）が目安です。最適な回数・間隔は診察のうえ医師が個別にご提案します。</dd>
+        </div>
+        <div>
+          <dt>主なリスク・副作用</dt>
+          <dd>かゆみ、しびれ、硬化、ほてり、圧痛、発赤、腫れ、熱傷、あざなどが稀に生じることがあります（多くは一過性です）。</dd>
+        </div>
+        <div>
+          <dt>効果に関する注記</dt>
+          <dd>本ページでご紹介している内容は効果を保証するものではなく、感じ方や持続期間には個人差があります。</dd>
+        </div>
+        <div>
+          <dt>お問い合わせ先</dt>
+          <dd>ご不明点・ご不安な点は、各院のお電話（下記「クリニック一覧」参照）、公式LINE（<a href="https://1link.jp/hp_line">https://1link.jp/hp_line</a>）、またはWEB予約フォーム（<a href="https://light-clinic.co.jp/clinic/">https://light-clinic.co.jp/clinic/</a>）よりお気軽にお問い合わせください。</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Clinics</span>
+      <h2 class="section-title">クリニック一覧・アクセス</h2>
+    </div>
+    <div class="clinic-grid">
+      <div class="clinic-card">
+        <h3>大阪院</h3>
+        <p class="clinic-addr">大阪市北区梅田1丁目3-1<br>大阪駅前第1ビル3階<br>北新地駅より徒歩2分</p>
+        <a class="clinic-tel" href="tel:0663417878">06-6341-7878</a>
+      </div>
+      <div class="clinic-card">
+        <h3>名古屋院</h3>
+        <p class="clinic-addr">名古屋市中区錦3-17-11<br>MIDWEST3階<br>栄駅より徒歩1〜2分</p>
+        <a class="clinic-tel" href="tel:0522288370">052-228-8370</a>
+      </div>
+      <div class="clinic-card">
+        <h3>新宿院</h3>
+        <p class="clinic-addr">東京都新宿区新宿3丁目27-1<br>新宿第一ビル4階<br>新宿駅より徒歩2分</p>
+        <a class="clinic-tel" href="tel:0333561787">03-3356-1787</a>
+      </div>
+      <div class="clinic-card">
+        <h3>表参道院<br><span style="font-weight:400;font-size:0.8rem;color:var(--muted);">2026年3月開院予定</span></h3>
+        <p class="clinic-addr">詳細は公式サイトをご確認ください</p>
+      </div>
+      <div class="clinic-card">
+        <h3>福岡院</h3>
+        <p class="clinic-addr">詳細は公式サイトをご確認ください</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section final-cta">
+  <div class="wrap">
+    <span class="eyebrow" style="color:var(--copper);">Contact</span>
+    <h2 class="section-title" style="margin-top:14px;">医療の力で、夢の自分に。<br>まずはカウンセリングから。</h2>
+    <p class="final-cta-body">オンダリフトについて、仕組みや料金、ご自身に合った回数など、気になることは何でもご相談ください。丁寧なカウンセリングのうえ、無理のない治療プランをご提案します。</p>
+    <div class="final-cta-actions">
+      <a class="btn btn-primary" href="https://light-clinic.co.jp/clinic/">カウンセリングを予約する</a>
+      <a class="btn btn-line" href="https://1link.jp/hp_line">LINEで相談する</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div class="brand">
+      <span class="brand-name">LIGHT CLINIC</span>
+      <span class="brand-sub">医療の力で、夢の自分に。</span>
+    </div>
+    <div class="footer-links">
+      <a href="https://light-clinic.co.jp/service/ondarift/">オンダリフト公式ページ</a>
+      <a href="https://x.com/dr_fukky">X</a>
+      <a href="https://www.instagram.com/dr.fukky/">Instagram</a>
+      <a href="https://www.tiktok.com/@dr.fukky">TikTok</a>
+      <a href="https://www.youtube.com/channel/UC_0SwzGthPC6UhKvmrap4zA">YouTube</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="footer-note">本ページは、公開情報および医療広告ガイドラインの限定解除要件を踏まえて作成した紹介ページです。オンダリフトは自由診療（保険適用外）であり、国内未承認の医療機器を使用します。効果の感じ方・持続期間には個人差があり、効果を保証するものではありません。正式なご案内・最新の情報は公式サイトまたは各院カウンセリングにてご確認ください。</p>
+  </div>
+</footer>
+
+</body>
+</html>
