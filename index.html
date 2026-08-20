@@ -66,7 +66,8 @@
   }
 
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  #qa { scroll-margin-top: 90px; }
 
   body {
     margin: 0;
@@ -165,7 +166,20 @@
   .brand { display: flex; flex-direction: column; line-height: 1.2; }
   .brand-name { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.03em; }
   .brand-sub { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
-  .nav-cta { display: flex; align-items: center; gap: 10px; }
+  .nav-cta { display: flex; align-items: center; gap: 18px; }
+  .nav-faq {
+    display: none;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    white-space: nowrap;
+  }
+  .nav-faq:hover { color: var(--teal); border-bottom-color: var(--teal); }
+  @media (min-width: 560px) { .nav-faq { display: inline; } }
   .nav-tel { display: none; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
   @media (min-width: 640px) { .nav-tel { display: inline; } }
 
@@ -419,6 +433,7 @@
       <span class="brand-sub">Onda Lift · 医療ダイエット専門クリニック</span>
     </div>
     <div class="nav-cta">
+      <a class="nav-faq" href="#qa">よくある質問</a>
       <span class="nav-tel">大阪 06-6341-7878</span>
       <a class="btn btn-primary btn-small" href="https://light-clinic.co.jp/clinic/">カウンセリング予約</a>
     </div>
@@ -784,7 +799,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="qa">
   <div class="wrap-narrow">
     <div class="section-head">
       <span class="eyebrow">Q&amp;A</span>
