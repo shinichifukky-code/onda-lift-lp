@@ -818,7 +818,7 @@
     void s.offsetWidth;            // アニメーションを確実に再スタート
     s.classList.add('is-active');
     note.textContent = s.dataset.note || '';
-    setTimeout(()=> { syncVoice(true); applyRate(rate !== 1); }, 0);
+    setTimeout(()=> applyRate(rate !== 1), 0);
     nameEl.textContent = s.dataset.name || '';
     segs.forEach((el,k)=>{
       el.classList.toggle('done', k < i);
@@ -831,6 +831,7 @@
     sceneStart = durs.slice(0,i).reduce((a,b)=>a+b,0);
     elapsed = sceneStart;
     show(i);
+    setTimeout(()=> syncVoice(true), 0);   // 頭出し・ループ・手動移動のときだけ音声を合わせる
   }
 
   function tick(now){
