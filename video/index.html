@@ -791,16 +791,16 @@
   const RATES = [1, 1.25, 1.5, 2];
   let rate = 1;
 
-  function applyRate(){
+  function applyRate(withAnimations){
     const v = document.getElementById('voice');
     if (v){
-      v.playbackRate = rate;
+      if (v.playbackRate !== rate) v.playbackRate = rate;   // 同じ値の再代入は音が途切れる原因になる
       v.preservesPitch = true;      // 早回しでも声の高さを変えない
       v.mozPreservesPitch = true;
       v.webkitPreservesPitch = true;
     }
-    // CSSアニメーションはWeb Animations API経由で倍率を変える
-    if (document.getAnimations){
+    // CSSアニメーションはWeb Animations API経由で倍率を変える（等倍のときは走査不要）
+    if (withAnimations && document.getAnimations){
       document.getAnimations().forEach(a => { try { a.playbackRate = rate; } catch(e){} });
     }
   }
@@ -818,7 +818,7 @@
     void s.offsetWidth;            // アニメーションを確実に再スタート
     s.classList.add('is-active');
     note.textContent = s.dataset.note || '';
-    setTimeout(()=> { syncVoice(true); applyRate(); }, 0);
+    setTimeout(()=> { syncVoice(true); applyRate(rate !== 1); }, 0);
     nameEl.textContent = s.dataset.name || '';
     segs.forEach((el,k)=>{
       el.classList.toggle('done', k < i);
@@ -840,8 +840,8 @@
     last = now;
     if (playing){
       elapsed += dt * rate;
-      // 描画が長く止まっていた間に音声だけ先へ進んでいるので、映像側に合わせ直す
-      if (gap > 400) syncVoice(true);
+      // 描画が長く止まっていた間は音声だけ先へ進むので、次の点検を前倒しする
+      if (gap > 400) lastCheck = 0;
       if (elapsed >= total){
         if (loop){ goTo(0); }
         else { elapsed = total; setPlaying(false); }
@@ -855,7 +855,10 @@
         segs[idx].querySelector('i').style.setProperty('--p', ((elapsed - sceneStart)/durs[idx]).toFixed(4));
       }
       timeEl.textContent = fmt(elapsed) + ' / ' + fmt(total);
-      syncVoice(false);   // 映像とのズレが0.4秒を超えたら音声側を合わせ直す
+      if (now - lastCheck > 1500){    // ズレの点検は1.5秒に1回で十分
+        lastCheck = now;
+        syncVoice(false, now);
+      }
       watchVoice(now);    // 止まっていたら鳴らし直す
     }
     requestAnimationFrame(tick);
@@ -869,6 +872,8 @@
   let voiceOn = false;
   let unlocked = false;
   let lastRetry = 0;
+  let lastSeek = -1e9;      // 直近にシークした時刻
+  let lastCheck = 0;        // 直近にズレを点検した時刻
 
   // 最初のユーザー操作で1度だけ再生権を得ておく（以降はプログラムから制御できる）
   function unlockVoice(){
@@ -881,11 +886,15 @@
     else done();
   }
 
-  function syncVoice(force){
+  function syncVoice(force, now){
     if (!voiceOn){ if (!voice.paused) voice.pause(); return; }
+    const t = (typeof now === 'number') ? now : performance.now();
     const want = elapsed / 1000;
     const dur = voice.duration || (total / 1000);
-    if (force || Math.abs(voice.currentTime - want) > 0.4){
+    // シーク中に重ねてシークすると音が途切れる。完了を待ち、連続シークにも間隔を空ける。
+    const idle = !voice.seeking && (t - lastSeek > 600);
+    if (idle && (force || Math.abs(voice.currentTime - want) > 0.5)){
+      lastSeek = t;
       try { voice.currentTime = Math.min(Math.max(0, want), dur - 0.05); } catch(e){}
     }
     if (playing){
@@ -928,7 +937,7 @@
   btnRate.onclick = ()=>{
     rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
     btnRate.textContent = rate.toFixed(1) + '×';
-    applyRate();
+    applyRate(true);
     syncVoice(true);
   };
   document.getElementById('btnVoice').onclick = ()=> setVoice(!voiceOn);
