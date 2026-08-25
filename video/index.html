@@ -791,18 +791,18 @@
   const RATES = [1, 1.25, 1.5, 2];
   let rate = 1;
 
-  function applyRate(withAnimations){
+  // 音声の再生速度。preservesPitch は倍速時の時間伸縮の設定で、
+  // 再代入すると音声処理が組み直されて音が飛ぶため、初期化時に一度だけ設定する。
+  function applyRate(){
     const v = document.getElementById('voice');
-    if (v){
-      if (v.playbackRate !== rate) v.playbackRate = rate;   // 同じ値の再代入は音が途切れる原因になる
-      v.preservesPitch = true;      // 早回しでも声の高さを変えない
-      v.mozPreservesPitch = true;
-      v.webkitPreservesPitch = true;
-    }
-    // CSSアニメーションはWeb Animations API経由で倍率を変える（等倍のときは走査不要）
-    if (withAnimations && document.getAnimations){
-      document.getAnimations().forEach(a => { try { a.playbackRate = rate; } catch(e){} });
-    }
+    if (v && v.playbackRate !== rate) v.playbackRate = rate;
+  }
+
+  // 新しいシーンのCSSアニメーションに倍率を反映する（音声には触れない）
+  function applyAnimationRate(force){
+    if (!document.getAnimations) return;
+    if (!force && rate === 1) return;     // 等倍なら走査そのものが不要
+    document.getAnimations().forEach(a => { try { a.playbackRate = rate; } catch(e){} });
   }
 
   function fmt(ms){
@@ -818,7 +818,7 @@
     void s.offsetWidth;            // アニメーションを確実に再スタート
     s.classList.add('is-active');
     note.textContent = s.dataset.note || '';
-    setTimeout(()=> applyRate(rate !== 1), 0);
+    setTimeout(()=> applyAnimationRate(false), 0);
     nameEl.textContent = s.dataset.name || '';
     segs.forEach((el,k)=>{
       el.classList.toggle('done', k < i);
@@ -870,6 +870,12 @@
   // 1つの <audio> でシークして鳴らす。メディア要素を1個に抑えることで、
   // iOS/iPadOSの「要素ごとのユーザー操作解錠」や同時メディア要素数の上限を回避する。
   const voice = document.getElementById('voice');
+  // 音程保持は一度だけ設定する（再代入すると倍速時に音が途切れる）
+  try {
+    voice.preservesPitch = true;
+    voice.mozPreservesPitch = true;
+    voice.webkitPreservesPitch = true;
+  } catch(e){}
   let voiceOn = false;
   let unlocked = false;
   let lastRetry = 0;
@@ -938,8 +944,8 @@
   btnRate.onclick = ()=>{
     rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
     btnRate.textContent = rate.toFixed(1) + '×';
-    applyRate(true);
-    syncVoice(true);
+    applyRate();
+    applyAnimationRate(true);
   };
   document.getElementById('btnVoice').onclick = ()=> setVoice(!voiceOn);
   document.getElementById('btnLoop').onclick = (e)=>{
