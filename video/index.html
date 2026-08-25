@@ -840,9 +840,16 @@
     const dt = Math.min(gap, 250);   // タブ非表示などの長い中断で飛ばさない
     last = now;
     if (playing){
-      elapsed += dt * rate;
-      // 描画が長く止まっていた間は音声だけ先へ進むので、次の点検を前倒しする
-      if (gap > 400) lastCheck = 0;
+      // 音声ON中は音声そのものを時計の主とし、映像が音声の現在位置に追従する。
+      // 音声は連続再生のまま一切触らないので、描画が重くなっても音は途切れない。
+      // （旧実装は映像側のrAF時計を主としていたため、フレーム落ちでズレが溜まると
+      // 　点検処理が音声を巻き戻すシークを発行し、そのたびに音が切れていた）
+      if (voiceOn && !voice.paused && !voice.seeking && jumpTarget < 0 && voice.currentTime > 0){
+        elapsed = voice.currentTime * 1000;
+      } else {
+        elapsed += dt * rate;
+        if (gap > 400) lastCheck = 0;   // 長い中断のあとは早めに点検する
+      }
       if (elapsed >= total){
         if (loop){ goTo(0); }
         else { elapsed = total; setPlaying(false); }
@@ -881,6 +888,8 @@
   let lastRetry = 0;
   let lastSeek = -1e9;      // 直近にシークした時刻
   let lastCheck = 0;        // 直近にズレを点検した時刻
+  let jumpTarget = -1;      // 音声がこの位置(ms)へ移動中は、映像側の時計で進める
+  voice.addEventListener('seeked', ()=>{ jumpTarget = -1; });
 
   // 最初のユーザー操作で1度だけ再生権を得ておく（以降はプログラムから制御できる）
   function unlockVoice(){
@@ -899,9 +908,12 @@
     const want = elapsed / 1000;
     const dur = voice.duration || (total / 1000);
     // シーク中に重ねてシークすると音が途切れる。完了を待ち、連続シークにも間隔を空ける。
+    // ほぼ合っている位置への再シークも音が飛ぶだけなので発行しない。
     const idle = !voice.seeking && (t - lastSeek > 600);
-    if (idle && (force || Math.abs(voice.currentTime - want) > 0.5)){
+    const drift = Math.abs(voice.currentTime - want);
+    if (idle && drift > (force ? 0.15 : 0.5)){
       lastSeek = t;
+      jumpTarget = want * 1000;
       try { voice.currentTime = Math.min(Math.max(0, want), dur - 0.05); } catch(e){}
     }
     if (playing){
